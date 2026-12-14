@@ -1,0 +1,334 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Trader workspace settings, goals, and appearance preferences owned strictly by the user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["USD", "EUR", "GBP"]
+        },
+        "monthlyPayoutGoal": {
+          "type": "number"
+        },
+        "monthlySpendCap": {
+          "type": "number"
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["light", "dark", "auto"]
+        },
+        "wallpaper": {
+          "type": "string",
+          "enum": ["ash", "sand", "sage", "aurora", "smoke", "tide", "bloom", "ember", "grove", "dusk"]
+        },
+        "accent": {
+          "type": "string",
+          "enum": ["blue", "purple", "pink", "orange", "green", "teal", "slate"]
+        },
+        "glassMode": {
+          "type": "string",
+          "enum": ["clear", "tinted"]
+        },
+        "reduceTransparency": {
+          "type": "boolean"
+        },
+        "sessionMinutes": {
+          "type": "number"
+        },
+        "breakMinutes": {
+          "type": "number"
+        },
+        "seededDemo": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "currency",
+        "monthlyPayoutGoal",
+        "monthlySpendCap",
+        "theme",
+        "wallpaper",
+        "accent",
+        "glassMode",
+        "reduceTransparency",
+        "sessionMinutes",
+        "breakMinutes",
+        "seededDemo",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TradingAccount": {
+      "title": "TradingAccount",
+      "description": "A prop firm or personal trading account displayed in the account showcase and linked to spends and payouts.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "firm": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "accountType": {
+          "type": "string",
+          "enum": ["prop", "personal"]
+        },
+        "stage": {
+          "type": "string",
+          "enum": ["evaluation", "funded", "live", "breached"]
+        },
+        "accountSize": {
+          "type": "number"
+        },
+        "currentBalance": {
+          "type": "number"
+        },
+        "profitTarget": {
+          "type": "number"
+        },
+        "maxDrawdown": {
+          "type": "number"
+        },
+        "profitSplitPct": {
+          "type": "number"
+        },
+        "payoutWindowDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "showInShowcase": {
+          "type": "boolean"
+        },
+        "accentTag": {
+          "type": "string",
+          "enum": ["blue", "purple", "pink", "orange", "green", "teal", "amber"]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "firm",
+        "accountType",
+        "stage",
+        "accountSize",
+        "currentBalance",
+        "profitTarget",
+        "maxDrawdown",
+        "profitSplitPct",
+        "payoutWindowDate",
+        "showInShowcase",
+        "accentTag",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CashflowEntry": {
+      "title": "CashflowEntry",
+      "description": "A trading spend (challenge fee, reset, platform subscription) or payout withdrawal linked to a trading account.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "accountId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "accountName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "firm": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "type": {
+          "type": "string",
+          "enum": ["spend", "payout"]
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Challenge Fee",
+            "Reset Fee",
+            "Activation Fee",
+            "Data & Platform",
+            "Mentorship & Tools",
+            "Profit Split",
+            "Personal Withdrawal",
+            "Refund & Rebate"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "amount": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "completed"]
+        },
+        "entryDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "accountId",
+        "accountName",
+        "firm",
+        "type",
+        "category",
+        "title",
+        "amount",
+        "status",
+        "entryDate",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomPropFirm": {
+      "title": "CustomPropFirm",
+      "description": "AI-fetched prop trading firm profile and affiliate code settings saved by the user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "market": { "type": "string", "enum": ["forex", "futures"] },
+        "websiteUrl": { "type": "string", "maxLength": 500 },
+        "tagline": { "type": "string", "maxLength": 200 },
+        "startingPrice": { "type": "string", "maxLength": 40 },
+        "maxAllocation": { "type": "string", "maxLength": 40 },
+        "profitSplit": { "type": "string", "maxLength": 40 },
+        "payoutCycle": { "type": "string", "maxLength": 50 },
+        "platforms": { "type": "array" },
+        "highlights": { "type": "array" },
+        "affiliateCode": { "type": "string", "maxLength": 40 },
+        "discountText": { "type": "string", "maxLength": 60 },
+        "accentTag": {
+          "type": "string",
+          "enum": ["blue", "purple", "pink", "orange", "green", "teal", "amber"]
+        },
+        "plans": { "type": "array" },
+        "aiFetched": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "market",
+        "websiteUrl",
+        "tagline",
+        "startingPrice",
+        "maxAllocation",
+        "profitSplit",
+        "payoutCycle",
+        "platforms",
+        "highlights",
+        "affiliateCode",
+        "discountText",
+        "accentTag",
+        "plans",
+        "aiFetched",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User workspace preferences and trading goals."
+    },
+    "/users/{userId}/accounts/{accountId}": {
+      "schema": { "$ref": "#/entities/TradingAccount" },
+      "description": "Trading accounts owned by the user for showcase and cashflow attribution."
+    },
+    "/users/{userId}/entries/{entryId}": {
+      "schema": { "$ref": "#/entities/CashflowEntry" },
+      "description": "Spends and payouts ledger entries belonging to the user."
+    },
+    "/users/{userId}/propFirms/{firmId}": {
+      "schema": { "$ref": "#/entities/CustomPropFirm" },
+      "description": "AI-extracted prop firm profiles and custom affiliate code overrides saved by the user."
+    }
+  }
+}

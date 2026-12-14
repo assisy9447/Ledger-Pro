@@ -1,0 +1,286 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --accent-soft: rgba(59, 130, 246, 0.14);
+    --accent-ring: rgba(59, 130, 246, 0.35);
+    --accent-contrast: #ffffff;
+
+    --surface-glass: rgba(255, 255, 255, 0.72);
+    --surface-glass-tinted: rgba(248, 250, 252, 0.82);
+    --surface-solid: #ffffff;
+    --surface-elevated: rgba(255, 255, 255, 0.88);
+    --border-glass: rgba(15, 23, 42, 0.08);
+    --border-hairline: rgba(15, 23, 42, 0.07);
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+  }
+
+  .dark {
+    --surface-glass: rgba(22, 24, 30, 0.62);
+    --surface-glass-tinted: rgba(24, 27, 36, 0.78);
+    --surface-solid: #14171f;
+    --surface-elevated: rgba(30, 34, 44, 0.84);
+    --border-glass: rgba(255, 255, 255, 0.09);
+    --border-hairline: rgba(255, 255, 255, 0.07);
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+  }
+
+  html,
+  body {
+    font-family: var(--font-body);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100%;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .dark body {
+    letter-spacing: 0.008em;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Liquid Glass Surfaces */
+.glass-panel {
+  background: var(--surface-glass);
+  border: 1px solid var(--border-glass);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.06) inset, 0 12px 32px -12px rgba(2, 6, 23, 0.14);
+}
+
+.dark .glass-panel {
+  box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.06) inset, 0 16px 36px -14px rgba(0, 0, 0, 0.45);
+}
+
+[data-glass="tinted"] .glass-panel {
+  background: var(--surface-glass-tinted);
+}
+
+[data-reduce-transparency="true"] .glass-panel {
+  background: var(--surface-solid);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.glass-rail {
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid var(--border-glass);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.14);
+}
+
+.dark .glass-rail {
+  background: rgba(20, 22, 28, 0.76);
+  box-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.52);
+}
+
+[data-reduce-transparency="true"] .glass-rail {
+  background: var(--surface-solid);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Accent utilities driven by CSS variables */
+.bg-accent {
+  background-color: var(--accent);
+}
+.bg-accent:hover {
+  background-color: var(--accent-hover);
+}
+.bg-accent-soft {
+  background-color: var(--accent-soft);
+}
+.text-accent {
+  color: var(--accent);
+}
+.border-accent {
+  border-color: var(--accent);
+}
+.ring-accent {
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+/* Ambient Wallpapers (Light & Dark tuned) */
+.wallpaper-canvas {
+  transition: background 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Ash */
+.wp-ash {
+  background: radial-gradient(circle at 20% 0%, #e2e8f0 0%, #f1f5f9 55%, #e2e8f0 100%);
+}
+.dark .wp-ash {
+  background: radial-gradient(circle at 18% 0%, #1d222c 0%, #0e1015 55%, #090b0f 100%);
+}
+
+/* Sand */
+.wp-sand {
+  background: radial-gradient(circle at 80% 10%, #f5ebe0 0%, #ede6db 52%, #e5dccf 100%);
+}
+.dark .wp-sand {
+  background: radial-gradient(circle at 75% 8%, #2e241b 0%, #171411 55%, #0e0c0a 100%);
+}
+
+/* Sage */
+.wp-sage {
+  background: radial-gradient(circle at 25% 12%, #dbece5 0%, #eaf2ee 55%, #dce8e2 100%);
+}
+.dark .wp-sage {
+  background: radial-gradient(circle at 22% 10%, #162922 0%, #0d1512 58%, #090e0c 100%);
+}
+
+/* Aurora */
+.wp-aurora {
+  background:
+    radial-gradient(ellipse at 18% 12%, rgba(99, 102, 241, 0.24), transparent 52%),
+    radial-gradient(ellipse at 85% 24%, rgba(20, 184, 166, 0.22), transparent 48%),
+    linear-gradient(160deg, #eef2ff 0%, #f1f5f9 100%);
+}
+.dark .wp-aurora {
+  background:
+    radial-gradient(ellipse at 15% 10%, rgba(79, 70, 229, 0.36), transparent 52%),
+    radial-gradient(ellipse at 85% 22%, rgba(16, 185, 129, 0.26), transparent 48%),
+    radial-gradient(ellipse at 45% 90%, rgba(56, 189, 248, 0.16), transparent 50%),
+    #0a0d14;
+}
+
+/* Smoke */
+.wp-smoke {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(148, 163, 184, 0.28), transparent 60%),
+    linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%);
+}
+.dark .wp-smoke {
+  background:
+    radial-gradient(circle at 50% -10%, rgba(100, 116, 139, 0.28), transparent 58%),
+    linear-gradient(180deg, #161920 0%, #090a0d 100%);
+}
+
+/* Tide */
+.wp-tide {
+  background:
+    radial-gradient(ellipse at 20% 15%, rgba(59, 130, 246, 0.28), transparent 52%),
+    radial-gradient(ellipse at 82% 80%, rgba(14, 165, 233, 0.24), transparent 52%),
+    linear-gradient(165deg, #e0f2fe 0%, #eff6ff 100%);
+}
+.dark .wp-tide {
+  background:
+    radial-gradient(ellipse at 18% 14%, rgba(37, 99, 235, 0.42), transparent 54%),
+    radial-gradient(ellipse at 84% 78%, rgba(6, 182, 212, 0.32), transparent 54%),
+    #08101c;
+}
+
+/* Bloom */
+.wp-bloom {
+  background:
+    radial-gradient(ellipse at 24% 18%, rgba(236, 72, 153, 0.22), transparent 50%),
+    radial-gradient(ellipse at 78% 72%, rgba(139, 92, 246, 0.22), transparent 52%),
+    linear-gradient(165deg, #fdf2f8 0%, #f5f3ff 100%);
+}
+.dark .wp-bloom {
+  background:
+    radial-gradient(ellipse at 22% 16%, rgba(219, 39, 119, 0.36), transparent 50%),
+    radial-gradient(ellipse at 80% 72%, rgba(124, 58, 237, 0.34), transparent 52%),
+    #110a16;
+}
+
+/* Ember */
+.wp-ember {
+  background:
+    radial-gradient(ellipse at 25% 14%, rgba(249, 115, 22, 0.24), transparent 52%),
+    radial-gradient(ellipse at 80% 82%, rgba(239, 68, 68, 0.18), transparent 50%),
+    linear-gradient(165deg, #fff7ed 0%, #fef2f2 100%);
+}
+.dark .wp-ember {
+  background:
+    radial-gradient(ellipse at 22% 12%, rgba(234, 88, 12, 0.38), transparent 50%),
+    radial-gradient(ellipse at 82% 80%, rgba(190, 18, 60, 0.28), transparent 52%),
+    #140c0a;
+}
+
+/* Grove */
+.wp-grove {
+  background:
+    radial-gradient(ellipse at 18% 18%, rgba(16, 185, 129, 0.24), transparent 52%),
+    radial-gradient(ellipse at 82% 76%, rgba(5, 150, 105, 0.18), transparent 52%),
+    linear-gradient(165deg, #ecfdf5 0%, #f0fdf4 100%);
+}
+.dark .wp-grove {
+  background:
+    radial-gradient(ellipse at 18% 16%, rgba(16, 185, 129, 0.34), transparent 52%),
+    radial-gradient(ellipse at 82% 76%, rgba(6, 95, 70, 0.36), transparent 52%),
+    #081410;
+}
+
+/* Dusk */
+.wp-dusk {
+  background:
+    radial-gradient(ellipse at 22% 14%, rgba(99, 102, 241, 0.24), transparent 50%),
+    radial-gradient(ellipse at 80% 78%, rgba(244, 63, 94, 0.2), transparent 50%),
+    linear-gradient(165deg, #eef2ff 0%, #fdf2f8 100%);
+}
+.dark .wp-dusk {
+  background:
+    radial-gradient(ellipse at 20% 14%, rgba(79, 70, 229, 0.34), transparent 50%),
+    radial-gradient(ellipse at 82% 78%, rgba(225, 29, 72, 0.28), transparent 50%),
+    #0d0c16;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.28);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.48);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

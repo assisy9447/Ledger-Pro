@@ -1,0 +1,399 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ==================== PRIMITIVES ====================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // ==================== VALIDATION BLUEPRINTS ====================
+    function isValidUserProfile(data, userId) {
+      return data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 80
+        && data.currency in ['USD', 'EUR', 'GBP']
+        && data.monthlyPayoutGoal is number
+        && data.monthlyPayoutGoal >= 100
+        && data.monthlyPayoutGoal <= 10000000
+        && data.monthlySpendCap is number
+        && data.monthlySpendCap >= 50
+        && data.monthlySpendCap <= 1000000
+        && data.theme in ['light', 'dark', 'auto']
+        && data.wallpaper in ['ash', 'sand', 'sage', 'aurora', 'smoke', 'tide', 'bloom', 'ember', 'grove', 'dusk']
+        && data.accent in ['blue', 'purple', 'pink', 'orange', 'green', 'teal', 'slate']
+        && data.glassMode in ['clear', 'tinted']
+        && data.reduceTransparency is bool
+        && data.sessionMinutes is number
+        && data.sessionMinutes >= 5
+        && data.sessionMinutes <= 180
+        && data.breakMinutes is number
+        && data.breakMinutes >= 1
+        && data.breakMinutes <= 60
+        && data.seededDemo is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTradingAccount(data, userId) {
+      return data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 100
+        && data.firm is string
+        && data.firm.size() >= 1
+        && data.firm.size() <= 60
+        && data.accountType in ['prop', 'personal']
+        && data.stage in ['evaluation', 'funded', 'live', 'breached']
+        && data.accountSize is number
+        && data.accountSize >= 0
+        && data.accountSize <= 100000000
+        && data.currentBalance is number
+        && data.currentBalance >= 0
+        && data.currentBalance <= 100000000
+        && data.profitTarget is number
+        && data.profitTarget >= 0
+        && data.profitTarget <= 10000000
+        && data.maxDrawdown is number
+        && data.maxDrawdown >= 0
+        && data.maxDrawdown <= 10000000
+        && data.profitSplitPct is number
+        && data.profitSplitPct >= 0
+        && data.profitSplitPct <= 100
+        && data.payoutWindowDate is string
+        && data.payoutWindowDate.size() <= 32
+        && data.showInShowcase is bool
+        && data.accentTag in ['blue', 'purple', 'pink', 'orange', 'green', 'teal', 'amber']
+        && data.notes is string
+        && data.notes.size() <= 400
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCashflowEntry(data, userId) {
+      return data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.accountId is string
+        && isValidId(data.accountId)
+        && data.accountName is string
+        && data.accountName.size() >= 1
+        && data.accountName.size() <= 100
+        && data.firm is string
+        && data.firm.size() >= 1
+        && data.firm.size() <= 60
+        && data.type in ['spend', 'payout']
+        && data.category in [
+          'Challenge Fee',
+          'Reset Fee',
+          'Activation Fee',
+          'Data & Platform',
+          'Mentorship & Tools',
+          'Profit Split',
+          'Personal Withdrawal',
+          'Refund & Rebate'
+        ]
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 120
+        && data.amount is number
+        && data.amount > 0
+        && data.amount <= 10000000
+        && data.status in ['pending', 'completed']
+        && data.entryDate is string
+        && data.entryDate.size() == 10
+        && data.entryDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.notes is string
+        && data.notes.size() <= 400
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPropFirm(data, userId) {
+      return data.ownerId == userId
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 80
+        && data.market in ['forex', 'futures']
+        && data.websiteUrl is string
+        && data.websiteUrl.size() <= 500
+        && data.tagline is string
+        && data.tagline.size() <= 200
+        && data.startingPrice is string
+        && data.startingPrice.size() <= 40
+        && data.maxAllocation is string
+        && data.maxAllocation.size() <= 40
+        && data.profitSplit is string
+        && data.profitSplit.size() <= 40
+        && data.payoutCycle is string
+        && data.payoutCycle.size() <= 50
+        && data.platforms is list
+        && data.platforms.size() <= 8
+        && (data.platforms.size() == 0 || data.platforms[0] is string)
+        && data.highlights is list
+        && data.highlights.size() <= 8
+        && (data.highlights.size() == 0 || data.highlights[0] is string)
+        && data.affiliateCode is string
+        && data.affiliateCode.size() <= 40
+        && data.discountText is string
+        && data.discountText.size() <= 60
+        && data.accentTag in ['blue', 'green', 'purple', 'teal', 'orange', 'pink', 'amber']
+        && data.plans is list
+        && data.plans.size() <= 10
+        && (data.plans.size() == 0 || data.plans[0] is map)
+        && data.aiFetched is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ==================== USER PROFILE ====================
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().keys().hasAll([
+          'ownerId', 'displayName', 'currency', 'monthlyPayoutGoal',
+          'monthlySpendCap', 'theme', 'wallpaper', 'accent', 'glassMode',
+          'reduceTransparency', 'sessionMinutes', 'breakMinutes',
+          'seededDemo', 'createdAt', 'updatedAt'
+        ])
+        && incoming().keys().hasOnly([
+          'ownerId', 'displayName', 'currency', 'monthlyPayoutGoal',
+          'monthlySpendCap', 'theme', 'wallpaper', 'accent', 'glassMode',
+          'reduceTransparency', 'sessionMinutes', 'breakMinutes',
+          'seededDemo', 'createdAt', 'updatedAt'
+        ])
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Update workspace preferences & goals
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'currency', 'monthlyPayoutGoal', 'monthlySpendCap',
+            'theme', 'wallpaper', 'accent', 'glassMode', 'reduceTransparency',
+            'sessionMinutes', 'breakMinutes', 'updatedAt'
+          ]) ||
+          // Action 2: Update sample portfolio seeded flag
+          incoming().diff(existing()).affectedKeys().hasOnly(['seededDemo', 'updatedAt'])
+        );
+
+      allow delete: if false;
+
+      // ==================== TRADING ACCOUNTS ====================
+      match /accounts/{accountId} {
+        allow get: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(accountId)
+          && existing().ownerId == request.auth.uid;
+
+        allow list: if isOwner(userId)
+          && isValidId(userId)
+          && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(accountId)
+          && isValidTradingAccount(incoming(), userId)
+          && incoming().keys().hasAll([
+            'ownerId', 'name', 'firm', 'accountType', 'stage', 'accountSize',
+            'currentBalance', 'profitTarget', 'maxDrawdown', 'profitSplitPct',
+            'payoutWindowDate', 'showInShowcase', 'accentTag', 'notes',
+            'createdAt', 'updatedAt'
+          ])
+          && incoming().keys().hasOnly([
+            'ownerId', 'name', 'firm', 'accountType', 'stage', 'accountSize',
+            'currentBalance', 'profitTarget', 'maxDrawdown', 'profitSplitPct',
+            'payoutWindowDate', 'showInShowcase', 'accentTag', 'notes',
+            'createdAt', 'updatedAt'
+          ])
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(accountId)
+          && isValidTradingAccount(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && (
+            // Action 1: Stage transition (Board / Promote)
+            incoming().diff(existing()).affectedKeys().hasOnly(['stage', 'updatedAt']) ||
+            // Action 2: Toggle showcase visibility
+            incoming().diff(existing()).affectedKeys().hasOnly(['showInShowcase', 'updatedAt']) ||
+            // Action 3: Full account details edit
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'firm', 'accountType', 'stage', 'accountSize',
+              'currentBalance', 'profitTarget', 'maxDrawdown', 'profitSplitPct',
+              'payoutWindowDate', 'showInShowcase', 'accentTag', 'notes', 'updatedAt'
+            ])
+          );
+
+        allow delete: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(accountId)
+          && existing().ownerId == request.auth.uid;
+      }
+
+      // ==================== CASHFLOW ENTRIES (SPENDS & PAYOUTS) ====================
+      match /entries/{entryId} {
+        allow get: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(entryId)
+          && existing().ownerId == request.auth.uid;
+
+        allow list: if isOwner(userId)
+          && isValidId(userId)
+          && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(entryId)
+          && isValidCashflowEntry(incoming(), userId)
+          && incoming().keys().hasAll([
+            'ownerId', 'accountId', 'accountName', 'firm', 'type', 'category',
+            'title', 'amount', 'status', 'entryDate', 'notes',
+            'createdAt', 'updatedAt'
+          ])
+          && incoming().keys().hasOnly([
+            'ownerId', 'accountId', 'accountName', 'firm', 'type', 'category',
+            'title', 'amount', 'status', 'entryDate', 'notes',
+            'createdAt', 'updatedAt'
+          ])
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && (
+            incoming().accountId == 'general'
+            || existsAfter(/databases/$(database)/documents/users/$(userId)/accounts/$(incoming().accountId))
+          );
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(entryId)
+          && isValidCashflowEntry(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && (
+            // Action 1: Toggle pending <-> completed status
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) ||
+            // Action 2: Full entry details edit
+            (
+              (
+                incoming().accountId == 'general'
+                || exists(/databases/$(database)/documents/users/$(userId)/accounts/$(incoming().accountId))
+              )
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'accountId', 'accountName', 'firm', 'type', 'category',
+                'title', 'amount', 'status', 'entryDate', 'notes', 'updatedAt'
+              ])
+            )
+          );
+
+        allow delete: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(entryId)
+          && existing().ownerId == request.auth.uid;
+      }
+
+      // ==================== CUSTOM PROP FIRMS (PROP SEARCH) ====================
+      match /propFirms/{firmId} {
+        allow get: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(firmId)
+          && existing().ownerId == request.auth.uid;
+
+        allow list: if isOwner(userId)
+          && isValidId(userId)
+          && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(firmId)
+          && isValidPropFirm(incoming(), userId)
+          && incoming().keys().hasAll([
+            'ownerId', 'name', 'market', 'websiteUrl', 'tagline',
+            'startingPrice', 'maxAllocation', 'profitSplit', 'payoutCycle',
+            'platforms', 'highlights', 'affiliateCode', 'discountText',
+            'accentTag', 'plans', 'aiFetched', 'createdAt', 'updatedAt'
+          ])
+          && incoming().keys().hasOnly([
+            'ownerId', 'name', 'market', 'websiteUrl', 'tagline',
+            'startingPrice', 'maxAllocation', 'profitSplit', 'payoutCycle',
+            'platforms', 'highlights', 'affiliateCode', 'discountText',
+            'accentTag', 'plans', 'aiFetched', 'createdAt', 'updatedAt'
+          ])
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(firmId)
+          && isValidPropFirm(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'affiliateCode', 'discountText', 'updatedAt'
+          ]);
+
+        allow delete: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(firmId)
+          && existing().ownerId == request.auth.uid;
+      }
+    }
+  }
+}

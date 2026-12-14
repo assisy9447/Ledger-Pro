@@ -1,0 +1,6 @@
+{
+  "name": "VaultLine",
+  "description": "Trading journal for tracking prop firm spends, payouts, cashflow analytics, and funded account showcases.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
